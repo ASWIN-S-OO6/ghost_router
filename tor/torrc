@@ -1,0 +1,16 @@
+# ── tor_router torrc ──────────────────────────────────────────────────────────
+# Used by tor_router.sh to start a dedicated Tor instance for IP rotation.
+# All traffic is routed through the SOCKS5 proxy on port 9050.
+# The control port on 9051 allows the Rust binary to send SIGNAL NEWNYM.
+
+SocksPort 9050
+ControlPort 9051
+
+# Null authentication — localhost only, no password needed.
+CookieAuthentication 0
+
+# Keep data in /tmp so we don't pollute the home directory.
+DataDirectory /tmp/tor_router_data
+
+# Log to stdout (the .sh script redirects this to a file for bootstrap detection).
+Log notice stdout
