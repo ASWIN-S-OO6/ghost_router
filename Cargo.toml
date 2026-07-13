@@ -15,6 +15,9 @@ serde_json  = "1"
 chrono      = "0.4"
 colored     = "2"
 anyhow      = "1"
+ratatui = "0.30.2"
+crossterm = "0.29.0"
+geoip2 = "0.1.8"
 
 # ── Release profile: small, fast, stripped binary ─────────────────────────────
 [profile.release]
