@@ -1,10 +1,10 @@
 [package]
-name = "tor_router"
+name = "ghost_router"
 version = "1.0.0"
 edition = "2021"
 
 [[bin]]
-name = "tor_router"
+name = "ghost_router"
 path = "src/main.rs"
 
 [dependencies]

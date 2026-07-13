@@ -85,7 +85,7 @@ pub fn draw_ui(f: &mut Frame, app: &mut AppState) {
 
     // ── Header ───────────────────────────────────────────────────────────────
     let header = Paragraph::new(Line::from(vec![
-        Span::styled(" Tor Router ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
+        Span::styled(" Ghost Router ", Style::default().fg(Color::Cyan).add_modifier(Modifier::BOLD)),
         Span::raw(" | System-Wide Transparent Proxy | Status: "),
         Span::styled(&app.status_msg, Style::default().fg(Color::Green)),
     ]))

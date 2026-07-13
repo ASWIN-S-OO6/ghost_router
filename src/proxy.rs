@@ -16,28 +16,28 @@ pub async fn setup_transparent_proxy() -> Result<()> {
 
     let cmds = [
         // IPv4 NAT configuration
-        "iptables -t nat -N TOR_ROUTER 2>/dev/null; true",
-        "iptables -t nat -F TOR_ROUTER",
-        "iptables -t nat -A TOR_ROUTER -d 127.0.0.0/8 -j RETURN",
-        "iptables -t nat -A TOR_ROUTER -d 10.0.0.0/8 -j RETURN",
-        "iptables -t nat -A TOR_ROUTER -d 172.16.0.0/12 -j RETURN",
-        "iptables -t nat -A TOR_ROUTER -d 192.168.0.0/16 -j RETURN",
-        "iptables -t nat -A TOR_ROUTER -d 224.0.0.0/4 -j RETURN",
+        "iptables -t nat -N GHOST_ROUTER 2>/dev/null; true",
+        "iptables -t nat -F GHOST_ROUTER",
+        "iptables -t nat -A GHOST_ROUTER -d 127.0.0.0/8 -j RETURN",
+        "iptables -t nat -A GHOST_ROUTER -d 10.0.0.0/8 -j RETURN",
+        "iptables -t nat -A GHOST_ROUTER -d 172.16.0.0/12 -j RETURN",
+        "iptables -t nat -A GHOST_ROUTER -d 192.168.0.0/16 -j RETURN",
+        "iptables -t nat -A GHOST_ROUTER -d 224.0.0.0/4 -j RETURN",
         // Prevent routing loops: exclude all root (UID 0) traffic from redirection,
         // since Tor itself runs as root.
-        "iptables -t nat -A TOR_ROUTER -p tcp --syn -j REDIRECT --to-ports 9040",
-        "iptables -t nat -A OUTPUT    -p tcp -m owner ! --uid-owner 0 -j TOR_ROUTER",
-        "iptables -t nat -A PREROUTING -p tcp -j TOR_ROUTER",
+        "iptables -t nat -A GHOST_ROUTER -p tcp --syn -j REDIRECT --to-ports 9040",
+        "iptables -t nat -A OUTPUT    -p tcp -m owner ! --uid-owner 0 -j GHOST_ROUTER",
+        "iptables -t nat -A PREROUTING -p tcp -j GHOST_ROUTER",
         "iptables -t nat -A OUTPUT    -p udp --dport 53 -j REDIRECT --to-ports 5353",
         "iptables -t nat -A PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5353",
 
         // IPv6 Leak Protection: Block all IPv6 outbound/prerouting to force IPv4 fallback.
         // This stops browsers from bypassing Tor via IPv6.
-        "ip6tables -t filter -N TOR_ROUTER_V6 2>/dev/null; true",
-        "ip6tables -t filter -F TOR_ROUTER_V6",
-        "ip6tables -t filter -A TOR_ROUTER_V6 -d ::1 -j RETURN",
-        "ip6tables -t filter -A TOR_ROUTER_V6 -j REJECT --reject-with icmp6-port-unreachable",
-        "ip6tables -t filter -I OUTPUT -j TOR_ROUTER_V6",
+        "ip6tables -t filter -N GHOST_ROUTER_V6 2>/dev/null; true",
+        "ip6tables -t filter -F GHOST_ROUTER_V6",
+        "ip6tables -t filter -A GHOST_ROUTER_V6 -d ::1 -j RETURN",
+        "ip6tables -t filter -A GHOST_ROUTER_V6 -j REJECT --reject-with icmp6-port-unreachable",
+        "ip6tables -t filter -I OUTPUT -j GHOST_ROUTER_V6",
     ];
     for cmd in &cmds {
         let output = tokio::process::Command::new("bash")
@@ -60,17 +60,17 @@ pub async fn setup_transparent_proxy() -> Result<()> {
 pub async fn teardown_transparent_proxy() {
     let cmds = [
         // Remove IPv4 rules
-        "iptables -t nat -D OUTPUT     -p tcp -m owner ! --uid-owner 0 -j TOR_ROUTER 2>/dev/null; true",
-        "iptables -t nat -D PREROUTING -p tcp -j TOR_ROUTER 2>/dev/null; true",
+        "iptables -t nat -D OUTPUT     -p tcp -m owner ! --uid-owner 0 -j GHOST_ROUTER 2>/dev/null; true",
+        "iptables -t nat -D PREROUTING -p tcp -j GHOST_ROUTER 2>/dev/null; true",
         "iptables -t nat -D OUTPUT     -p udp --dport 53 -j REDIRECT --to-ports 5353 2>/dev/null; true",
         "iptables -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5353 2>/dev/null; true",
-        "iptables -t nat -F TOR_ROUTER 2>/dev/null; true",
-        "iptables -t nat -X TOR_ROUTER 2>/dev/null; true",
+        "iptables -t nat -F GHOST_ROUTER 2>/dev/null; true",
+        "iptables -t nat -X GHOST_ROUTER 2>/dev/null; true",
 
         // Remove IPv6 rules
-        "ip6tables -t filter -D OUTPUT -j TOR_ROUTER_V6 2>/dev/null; true",
-        "ip6tables -t filter -F TOR_ROUTER_V6 2>/dev/null; true",
-        "ip6tables -t filter -X TOR_ROUTER_V6 2>/dev/null; true",
+        "ip6tables -t filter -D OUTPUT -j GHOST_ROUTER_V6 2>/dev/null; true",
+        "ip6tables -t filter -F GHOST_ROUTER_V6 2>/dev/null; true",
+        "ip6tables -t filter -X GHOST_ROUTER_V6 2>/dev/null; true",
     ];
     for cmd in &cmds {
         let _ = tokio::process::Command::new("bash")

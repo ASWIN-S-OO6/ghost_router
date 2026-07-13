@@ -26,9 +26,9 @@ impl TorDaemon {
     /// Write embedded torrc, kill stale tor on our ports, spawn a fresh tor.
     pub async fn start() -> Result<Self> {
         let pid = std::process::id();
-        let torrc_path = format!("/tmp/tor_router_{}.torrc", pid);
-        let log_path = format!("/tmp/tor_router_{}.log", pid);
-        let data_dir = format!("/tmp/tor_router_data_{}", pid);
+        let torrc_path = format!("/tmp/ghost_router_{}.torrc", pid);
+        let log_path = format!("/tmp/ghost_router_{}.log", pid);
+        let data_dir = format!("/tmp/ghost_router_data_{}", pid);
 
         // Format custom torrc with PID-specific data directory
         let torrc_content = format!(
