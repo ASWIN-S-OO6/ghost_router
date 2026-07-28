@@ -31,6 +31,10 @@ pub async fn setup_transparent_proxy() -> Result<()> {
         "iptables -t nat -A OUTPUT    -p udp --dport 53 -j REDIRECT --to-ports 5353",
         "iptables -t nat -A PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5353",
 
+        // UDP Leak Protection: Drop all other UDP traffic (like QUIC/HTTP3) for non-root users,
+        // forcing browsers to fallback to TCP, which gets securely routed through Tor.
+        "iptables -t filter -A OUTPUT -p udp -m owner ! --uid-owner 0 --dport ! 53 -j REJECT",
+
         // IPv6 Leak Protection: Block all IPv6 outbound/prerouting to force IPv4 fallback.
         // This stops browsers from bypassing Tor via IPv6.
         "ip6tables -t filter -N GHOST_ROUTER_V6 2>/dev/null; true",
@@ -64,6 +68,7 @@ pub async fn teardown_transparent_proxy() {
         "iptables -t nat -D PREROUTING -p tcp -j GHOST_ROUTER 2>/dev/null; true",
         "iptables -t nat -D OUTPUT     -p udp --dport 53 -j REDIRECT --to-ports 5353 2>/dev/null; true",
         "iptables -t nat -D PREROUTING -p udp --dport 53 -j REDIRECT --to-ports 5353 2>/dev/null; true",
+        "iptables -t filter -D OUTPUT  -p udp -m owner ! --uid-owner 0 --dport ! 53 -j REJECT 2>/dev/null; true",
         "iptables -t nat -F GHOST_ROUTER 2>/dev/null; true",
         "iptables -t nat -X GHOST_ROUTER 2>/dev/null; true",
 

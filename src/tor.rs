@@ -96,9 +96,11 @@ pub fn parse_bootstrap_pct(log: &str) -> u32 {
     log.lines()
         .filter_map(|line| {
             let pos = line.find("Bootstrapped ")?;
-            line[pos + 13..].split('%').next()?.trim().parse::<u32>().ok()
+            let after = &line[pos + 13..];
+            let end = after.find('%')?;
+            after[..end].trim().parse::<u32>().ok()
         })
-        .next_back()
+        .max()
         .unwrap_or(0)
 }
 

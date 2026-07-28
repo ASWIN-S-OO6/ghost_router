@@ -619,6 +619,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "ghost_router"
+version = "1.0.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "colored",
+ "crossterm",
+ "geoip2",
+ "ratatui",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "h2"
 version = "0.3.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2165,22 +2181,6 @@ dependencies = [
  "futures-core",
  "futures-sink",
  "pin-project-lite",
- "tokio",
-]
-
-[[package]]
-name = "tor_router"
-version = "1.0.0"
-dependencies = [
- "anyhow",
- "chrono",
- "colored",
- "crossterm",
- "geoip2",
- "ratatui",
- "reqwest",
- "serde",
- "serde_json",
  "tokio",
 ]
 
